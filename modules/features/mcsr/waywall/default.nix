@@ -1,7 +1,33 @@
 { inputs, ... }:
 {
+  # Control+scroll is a wheel axis. waywall cannot remap it, and Ninjabrain Bot
+  # only records keys. keymapper turns one notch into F14/F15 while Niri's
+  # focused window class is waywall. fkeys:basic_13-24 on Niri keeps those
+  # keycodes named F14/F15 for Ninjabrain, which is outside waywall.
+  # Without it the stock map calls them launch keys and Ninjabrain shows
+  # 0xff45/0xff46 on the instance that reads keysyms. F13 stays middle click.
+  features.mcsr.nixos =
+    { lib, pkgs, ... }:
+    {
+      systemd.services.keymapperd = {
+        description = "keymapper daemon";
+        wantedBy = [ "multi-user.target" ];
+        before = [ "display-manager.service" ];
+        serviceConfig = {
+          ExecStart = lib.getExe' pkgs.keymapper "keymapperd";
+          Restart = "on-failure";
+          RestartSec = 1;
+        };
+      };
+    };
+
   features.mcsr.homeManager =
-    { pkgs, inputs', ... }:
+    {
+      lib,
+      pkgs,
+      inputs',
+      ...
+    }:
     let
       mcsrPkgs = inputs'.mcsr.packages;
 
@@ -18,12 +44,38 @@
 
       home.packages = [ ninjabrain-bot ];
 
+      systemd.user.services.keymapper = {
+        Unit = {
+          Description = "keymapper focus client";
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
+        Service = {
+          ExecStart = "${lib.getExe pkgs.keymapper} -u --no-tray --no-notify";
+          Restart = "on-failure";
+          RestartSec = 1;
+        };
+      };
+
       # Multi-file config: mcsr-nixos only ships init.lua (finalFile); siblings go here.
       # Store copies on purpose. DO NOT hot-reload by editing/cp into ~/.config/waywall
       # while Minecraft is running — waywall SIGSEGVs in config_vm_resume and MC dies
       # with exit 111 (ECONNREFUSED / compositor gone). Edit → nh os switch → relaunch.
       # Layout inspired by https://github.com/arjuncgore/waywall_generic_config
       home.file = {
+        ".config/keymapper.conf".text = ''
+          @forward-modifiers Control
+          @skip-device /.*/
+          @grab-device "AT Translated Set 2 keyboard"
+          @grab-device "Compx 2.4G Wireless Receiver"
+          @grab-device "Compx 2.4G Wireless Receiver Keyboard"
+          @grab-device "Turtle Beach Burst II Air dongle Mouse"
+
+          [class = "waywall"]
+          Control{WheelUp} >> F14
+          Control{WheelDown} >> F15
+        '';
         ".config/xkb/symbols/mc".source = ./xkb/mc;
         ".config/waywall/settings.lua".source = ./settings.lua;
         ".config/waywall/remaps.lua".source = ./remaps.lua;

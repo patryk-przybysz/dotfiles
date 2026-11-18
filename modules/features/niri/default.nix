@@ -124,6 +124,7 @@
 
           input = {
             keyboard.xkb.layout = "pl";
+            keyboard.xkb.options = "fkeys:basic_13-24";
             mouse = {
               accel-profile = "flat";
               accel-speed = -0.9375;
