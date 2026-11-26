@@ -10,7 +10,7 @@
       thunar
       alacritty
       noctalia
-      sddm
+      noctalia-greeter
     ];
 
     nixos =
