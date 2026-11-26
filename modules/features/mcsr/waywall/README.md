@@ -10,7 +10,8 @@ Layout inspired by [arjuncgore/waywall_generic_config](https://github.com/arjunc
 
 | File                        | Purpose                                                                   |
 | --------------------------- | ------------------------------------------------------------------------- |
-| `init.lua`                  | Scenes, modes, mirrors, window layout (baked by mcsr-nixos at build time) |
+| `init.lua`                  | Default profile: scenes, modes, mirrors (baked by mcsr-nixos) |
+| `draftout.lua`              | Remaps only. `waywall wrap --profile draftout` |
 | `settings.lua`              | Resolution, sensitivity, colors, mirror coordinates                       |
 | `remaps.lua`                | Key/mouse remaps                                                          |
 | `extras.lua`                | Chat mode toggle, dynamic keymap switching                                |

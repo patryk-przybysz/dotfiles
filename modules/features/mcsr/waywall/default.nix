@@ -63,6 +63,9 @@
       # while Minecraft is running — waywall SIGSEGVs in config_vm_resume and MC dies
       # with exit 111 (ECONNREFUSED / compositor gone). Edit → nh os switch → relaunch.
       # Layout inspired by https://github.com/arjuncgore/waywall_generic_config
+      #
+      # waywall wrap --profile NAME does require("NAME"), so the file has to be
+      # ~/.config/waywall/NAME.lua. The default instance still loads init.lua.
       home.file = {
         ".config/keymapper.conf".text = ''
           @forward-modifiers Control
@@ -80,6 +83,7 @@
         ".config/waywall/settings.lua".source = ./settings.lua;
         ".config/waywall/remaps.lua".source = ./remaps.lua;
         ".config/waywall/extras.lua".source = ./extras.lua;
+        ".config/waywall/draftout.lua".source = ./draftout.lua;
       };
 
       programs.waywall = {
