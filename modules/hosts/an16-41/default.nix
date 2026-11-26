@@ -162,6 +162,7 @@
         qimgv
         vesktop
         cursor
+        t3code
       ];
 
       # https://its-saanvi.github.io/linux-mcsr/tmpfs.html
