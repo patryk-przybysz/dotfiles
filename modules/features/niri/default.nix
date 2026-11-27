@@ -68,6 +68,12 @@
           ];
 
           # Session / help
+          "L".spawn = [
+            "noctalia"
+            "msg"
+            "session"
+            "lock"
+          ];
           "Shift+Q".spawn = [
             "noctalia"
             "msg"
