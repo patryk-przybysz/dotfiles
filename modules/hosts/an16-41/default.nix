@@ -173,6 +173,7 @@
         instances = {
           RSG.savesPath = "/home/patryk/.local/share/PrismLauncher/instances/1.16.1 RSG/minecraft/saves";
           Ranked.savesPath = "/home/patryk/.local/share/PrismLauncher/instances/1.16.1 Ranked/minecraft/saves";
+          Tandem.savesPath = "/home/patryk/.local/share/PrismLauncher/instances/Tandem/minecraft/saves";
         };
       };
 
