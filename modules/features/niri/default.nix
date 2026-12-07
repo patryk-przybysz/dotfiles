@@ -6,7 +6,10 @@
   };
 
   features.niri = {
-    nixos.programs.niri.enable = true;
+    nixos.programs.niri = {
+      enable = true;
+      useNautilus = false;
+    };
 
     homeManager =
       {
