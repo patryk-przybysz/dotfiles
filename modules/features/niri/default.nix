@@ -131,6 +131,8 @@
 
           hotkey-overlay.skip-at-startup = true;
 
+          outputs."eDP-2".variable-refresh-rate = true;
+
           input = {
             keyboard.xkb.layout = "pl";
             keyboard.xkb.options = "fkeys:basic_13-24";
