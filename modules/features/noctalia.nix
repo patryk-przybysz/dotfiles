@@ -102,7 +102,6 @@
                 "weather"
               ];
               end = [
-                "media"
                 "mic"
                 "sysmon_gap"
                 "volume"
@@ -180,10 +179,6 @@
             mic = {
               type = "volume";
               device = "input";
-            };
-            media = {
-              type = "media";
-              hide_when_no_media = true;
             };
             cpu = {
               type = "sysmon";
