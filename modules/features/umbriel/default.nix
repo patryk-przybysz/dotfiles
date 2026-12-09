@@ -102,6 +102,7 @@
                 0.5
                 0.667
               ];
+              scrolling.center_underfull_strip = false;
             };
 
             window_rule = [
