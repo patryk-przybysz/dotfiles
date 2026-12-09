@@ -6,7 +6,6 @@
   git,
   neovim-unwrapped,
   wrapNeovimUnstable,
-  neovimUtils,
 }:
 with lib;
 {
@@ -15,8 +14,8 @@ with lib;
   devPlugins ? [ ],
   ignoreConfigRegexes ? [ ],
   extraPackages ? [ ],
-  extraLuaPackages ? p: [ ],
-  extraPython3Packages ? p: [ ],
+  extraLuaPackages ? _: [ ],
+  extraPython3Packages ? _: [ ],
   withPython3 ? true,
   withRuby ? false,
   withNodeJs ? false,
@@ -44,7 +43,7 @@ let
       inherit src;
       name = "nvim-rtp-src";
       filter =
-        path: tyoe:
+        path: _type:
         let
           srcPrefix = toString src + "/";
           relPath = lib.removePrefix srcPrefix (toString path);

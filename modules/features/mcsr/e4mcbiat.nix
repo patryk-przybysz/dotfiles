@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   # e4mc as a standalone tool (built from source)
   # https://github.com/patryk-przybysz/e4mcbiat-nix

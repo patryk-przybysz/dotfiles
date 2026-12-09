@@ -9,6 +9,10 @@
 
   # treefmt's package comes from the formatting module.
   perSystem.pre-commit.settings.hooks = {
+    deadnix = {
+      enable = true;
+      excludes = [ "hardware-configuration\\.nix$" ];
+    };
     nil.enable = true;
     statix = {
       enable = true;

@@ -7,7 +7,7 @@ let
   pkgs-locked = inputs.nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system};
 
   mkNeovim = pkgs.callPackage ./_mkNeovim.nix {
-    inherit (pkgs-locked) wrapNeovimUnstable neovimUtils;
+    inherit (pkgs-locked) wrapNeovimUnstable;
   };
 
   all-plugins = with pkgs.vimPlugins; [

@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   # Minecraft speedrunning packages + waywall HM/NixOS modules
   # https://git.uku3lig.net/uku/mcsr-nixos

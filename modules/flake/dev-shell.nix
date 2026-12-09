@@ -5,6 +5,7 @@
     {
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
+          deadnix
           nil
           statix
           stylua
