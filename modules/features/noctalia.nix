@@ -79,6 +79,8 @@
             clipboard_enabled = true;
             clipboard_history_max_entries = 20;
             screenshot.directory = "${config.home.homeDirectory}/Pictures";
+            umbriel_overview_type_to_launch_enabled = true;
+            umbriel_overview_close_on_launch_enabled = true;
           };
 
           bar = {
