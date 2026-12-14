@@ -5,11 +5,19 @@
   flake-file.inputs.umbriel.url = "github:noctalia-dev/umbriel/cachix";
 
   features.umbriel = {
-    nixos = {
-      imports = [ inputs.umbriel.nixosModules.default ];
+    nixos =
+      { lib, ... }:
+      {
+        imports = [ inputs.umbriel.nixosModules.default ];
 
-      programs.umbriel.enable = true;
-    };
+        programs.umbriel.enable = true;
+
+        services = {
+          displayManager.defaultSession = lib.mkDefault "umbriel";
+          # Umbriel's NixOS module doesn't enable gnome-keyring (unlike Niri's).
+          gnome.gnome-keyring.enable = lib.mkDefault true;
+        };
+      };
 
     homeManager =
       {
@@ -47,11 +55,12 @@
 
         programs.umbriel = {
           enable = true;
+          # Installed system-wide by features.umbriel.nixos.
+          package = null;
 
           settings = {
             general = {
               autostart = [ "noctalia" ];
-              xwayland = true;
               xwayland_native_resolution = true;
               show_cheatsheet = false;
             };
@@ -61,16 +70,7 @@
               vrr = "fullscreen";
             };
 
-            appearance = {
-              prefer_no_csd = true;
-              border_width = 2;
-              corner_radius = 10;
-
-              blur = {
-                enabled = true;
-                radius = 3;
-              };
-            };
+            appearance.blur.radius = 3;
 
             colors.border = {
               focused = "#b4befe99";
@@ -97,11 +97,6 @@
 
             layout = {
               gap = 10;
-              extent_presets = [
-                0.333
-                0.5
-                0.667
-              ];
               scrolling.center_underfull_strip = false;
             };
 
@@ -137,6 +132,8 @@
                 match.title = "[Pp]icture.in.[Pp]icture|Obraz w obrazie";
                 default_floating = true;
                 default_maximize = false;
+                default_focused = false;
+                focus_on_activate = false;
                 default_position = {
                   x = 20;
                   y = 20;
@@ -175,10 +172,6 @@
                 # Launchers & apps
                 "Mod+Space" = {
                   action = "spawn noctalia msg panel-toggle launcher";
-                  repeat = false;
-                };
-                "Mod+Return" = {
-                  action = "spawn alacritty";
                   repeat = false;
                 };
                 "Mod+X" = {

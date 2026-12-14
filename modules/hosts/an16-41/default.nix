@@ -6,7 +6,6 @@
       limine
       nvidia
       damx
-      niri
       umbriel
       thunar
       alacritty

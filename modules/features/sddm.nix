@@ -8,12 +8,9 @@
       };
     in
     {
-      services.displayManager = {
-        defaultSession = "niri";
-        sddm = {
-          enable = true;
-          theme = "${catppuccinSddm}/share/sddm/themes/catppuccin-mocha-mauve";
-        };
+      services.displayManager.sddm = {
+        enable = true;
+        theme = "${catppuccinSddm}/share/sddm/themes/catppuccin-mocha-mauve";
       };
     };
 }
