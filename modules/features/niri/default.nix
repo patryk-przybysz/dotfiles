@@ -19,6 +19,8 @@
         ...
       }:
       let
+        browser = config.home.sessionVariables.BROWSER or null;
+
         binds = {
           # Focus
           "A".focus-column-left = { };
@@ -64,7 +66,6 @@
             "notifications"
           ];
           "X".spawn = [ "alacritty" ];
-          "B".spawn = [ "microsoft-edge" ];
           "E".spawn = [
             "thunar"
             config.home.homeDirectory
@@ -85,6 +86,9 @@
           ];
           "Shift+E".quit = { };
           "Shift+Slash".show-hotkey-overlay = { };
+        }
+        // lib.optionalAttrs (browser != null) {
+          "B".spawn = [ browser ];
         };
 
         workspaceFocusBinds = builtins.listToAttrs (
@@ -262,7 +266,6 @@
                 "thunar"
                 config.home.homeDirectory
               ];
-              "XF86HomePage".action.spawn = [ "microsoft-edge" ];
 
               "Print".action.screenshot = { };
               "Shift+Print".action.screenshot-window = { };
@@ -292,6 +295,9 @@
                 "all"
                 "ocr"
               ];
+            }
+            // lib.optionalAttrs (browser != null) {
+              "XF86HomePage".action.spawn = [ browser ];
             };
         };
       in

@@ -27,6 +27,8 @@
         ...
       }:
       let
+        browser = config.home.sessionVariables.BROWSER or null;
+
         workspaceFocusBinds = builtins.listToAttrs (
           map (n: {
             name = "Mod+${toString n}";
@@ -176,14 +178,6 @@
                 };
                 "Mod+X" = {
                   action = "spawn alacritty";
-                  repeat = false;
-                };
-                "Mod+B" = {
-                  action = "spawn microsoft-edge";
-                  repeat = false;
-                };
-                "XF86HomePage" = {
-                  action = "spawn microsoft-edge";
                   repeat = false;
                 };
                 "Mod+E" = {
@@ -390,6 +384,16 @@
                 };
                 "Mod+Ctrl+WheelUp" = "zoom-in";
                 "Mod+Ctrl+WheelDown" = "zoom-out";
+              }
+              // lib.optionalAttrs (browser != null) {
+                "Mod+B" = {
+                  action = "spawn ${browser}";
+                  repeat = false;
+                };
+                "XF86HomePage" = {
+                  action = "spawn ${browser}";
+                  repeat = false;
+                };
               };
           };
         };
