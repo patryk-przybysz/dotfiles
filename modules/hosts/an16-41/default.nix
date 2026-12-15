@@ -158,6 +158,7 @@
         mcsr
         obs
         haruna
+        helium
         libreoffice
         qimgv
         vesktop
