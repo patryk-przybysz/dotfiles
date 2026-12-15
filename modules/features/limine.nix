@@ -23,6 +23,7 @@
           systemd-boot.enable = lib.mkForce false;
           limine = {
             enable = true;
+            enableNg = true;
             enableEditor = false;
             secureBoot.enable = true;
             inherit (cfg) maxGenerations;
