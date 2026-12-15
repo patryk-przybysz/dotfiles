@@ -44,37 +44,37 @@
       { lib, pkgs, ... }:
       let
         # adw-gtk3 is the GTK3 port of libadwaita. These named colors are how that
-        # theme, and libadwaita itself, take a palette. Mocha + mauve matches Noctalia.
-        catppuccinAdwColors = ''
-          @define-color accent_color #cba6f7;
-          @define-color accent_bg_color #cba6f7;
-          @define-color accent_fg_color #11111b;
-          @define-color destructive_bg_color #f38ba8;
-          @define-color destructive_fg_color #11111b;
-          @define-color success_bg_color #a6e3a1;
-          @define-color success_fg_color #11111b;
-          @define-color warning_bg_color #f9e2af;
-          @define-color warning_fg_color #11111b;
-          @define-color error_bg_color #f38ba8;
-          @define-color error_fg_color #11111b;
-          @define-color window_bg_color #1e1e2e;
-          @define-color window_fg_color #cdd6f4;
-          @define-color view_bg_color #11111b;
-          @define-color view_fg_color #cdd6f4;
-          @define-color headerbar_bg_color #181825;
-          @define-color headerbar_fg_color #cdd6f4;
-          @define-color headerbar_border_color #11111b;
-          @define-color headerbar_backdrop_color #11111b;
-          @define-color card_bg_color #313244;
-          @define-color card_fg_color #cdd6f4;
-          @define-color popover_bg_color #313244;
-          @define-color popover_fg_color #cdd6f4;
-          @define-color dialog_bg_color #1e1e2e;
-          @define-color dialog_fg_color #cdd6f4;
-          @define-color sidebar_bg_color #181825;
-          @define-color sidebar_fg_color #cdd6f4;
-          @define-color sidebar_backdrop_color #11111b;
-          @define-color sidebar_border_color #11111b;
+        # theme, and libadwaita itself, take a palette. Matches Noctalia Tokyo-Night.
+        tokyoNightAdwColors = ''
+          @define-color accent_color #c0caf5;
+          @define-color accent_bg_color #414868;
+          @define-color accent_fg_color #c0caf5;
+          @define-color destructive_bg_color #f7768e;
+          @define-color destructive_fg_color #16161e;
+          @define-color success_bg_color #9ece6a;
+          @define-color success_fg_color #16161e;
+          @define-color warning_bg_color #e0af68;
+          @define-color warning_fg_color #16161e;
+          @define-color error_bg_color #f7768e;
+          @define-color error_fg_color #16161e;
+          @define-color window_bg_color #1a1b26;
+          @define-color window_fg_color #c0caf5;
+          @define-color view_bg_color #1a1b26;
+          @define-color view_fg_color #c0caf5;
+          @define-color headerbar_bg_color #1a1b26;
+          @define-color headerbar_fg_color #c0caf5;
+          @define-color headerbar_border_color #353d57;
+          @define-color headerbar_backdrop_color #16161e;
+          @define-color card_bg_color #24283b;
+          @define-color card_fg_color #c0caf5;
+          @define-color popover_bg_color #24283b;
+          @define-color popover_fg_color #c0caf5;
+          @define-color dialog_bg_color #1a1b26;
+          @define-color dialog_fg_color #c0caf5;
+          @define-color sidebar_bg_color #16161e;
+          @define-color sidebar_fg_color #c0caf5;
+          @define-color sidebar_backdrop_color #16161e;
+          @define-color sidebar_border_color #353d57;
         '';
 
         # Whatever file-roller's desktop file claims, so Extract Here does not
@@ -163,8 +163,8 @@
             name = "MoreWaita";
             package = pkgs.morewaita-icon-theme;
           };
-          gtk3.extraCss = catppuccinAdwColors;
-          gtk4.extraCss = catppuccinAdwColors;
+          gtk3.extraCss = tokyoNightAdwColors;
+          gtk4.extraCss = tokyoNightAdwColors;
         };
 
         xdg.mimeApps = {

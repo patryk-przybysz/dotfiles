@@ -75,8 +75,8 @@
             appearance.blur.radius = 3;
 
             colors.border = {
-              focused = "#b4befe99";
-              unfocused = "#a1a1a166";
+              focused = "#c0caf599";
+              unfocused = "#353d5788";
             };
 
             input = {

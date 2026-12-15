@@ -153,8 +153,8 @@
             border = {
               enable = true;
               width = 2;
-              active.color = "#b4befe99";
-              inactive.color = "#a1a1a166";
+              active.color = "#c0caf599";
+              inactive.color = "#353d5788";
             };
             focus-ring.enable = false;
             # Let each app pick its initial width (niri default is 0.5 = half screen).
