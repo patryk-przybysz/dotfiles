@@ -164,6 +164,7 @@
         vesktop
         cursor
         t3code
+        grok-bot
       ];
 
       # https://its-saanvi.github.io/linux-mcsr/tmpfs.html
