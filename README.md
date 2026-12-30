@@ -20,7 +20,7 @@ Every `.nix` file under `modules/` is a flake-parts module, loaded automatically
     └── hosts/
         ├── an16-41/       # NixOS laptop
         ├── oci-a1/        # NixOS server (aarch64), Minecraft
-        └── ubuntu-wsl/    # standalone Home Manager + system-manager
+        └── ubuntu-wsl/    # system-manager + Home Manager
 ```
 
 Everything about a feature lives in its own file: its flake inputs (`flake-file.inputs.<name>`), overlays (`nixpkgs.overlays`), its NixOS half, its Home Manager half, and any devShell. Modules use flake inputs from the file they're written in; nothing goes through `specialArgs`.
@@ -29,8 +29,8 @@ Everything about a feature lives in its own file: its flake inputs (`flake-file.
 
 Features, machines, users on a machine and standalone homes all have the same shape: an `includes` list of features plus optional `nixos` and `homeManager` halves. Listing a feature turns it on; there are no `enable` options.
 
-- **Machine level:** a feature in `hosts.<machine>.includes` applies its NixOS half to the machine and its Home Manager half to every user on it.
-- **User level:** a feature in `features.<user>.includes` (everywhere) or `hosts.<machine>.users.<user>.includes` (that machine only) applies its Home Manager half to that user only, and its NixOS half to the machine the user is on.
+- **Machine level:** a feature in `hosts.<machine>.includes` applies its NixOS half to the machine and its Home Manager half to every user on it. On a system-manager machine (`hosts.<machine>.kind = "system-manager"`), only the Home Manager half is applied.
+- **User level:** a feature in `features.<user>.includes` (everywhere) or `hosts.<machine>.users.<user>.includes` (that machine only) applies its Home Manager half to that user only. On a NixOS machine it also applies its NixOS half to the machine the user is on.
 - **No duplicates:** a feature reached more than once (by the machine and a user, or by two users) is applied once.
 - **No users, no Home Manager:** a machine without users doesn't load Home Manager. A standalone home (`homes."<user>@<machine>"`) gets its user's everywhere set plus its own list, and skips NixOS halves.
 
@@ -75,7 +75,7 @@ A NixOS machine is one `hosts.<name>` block in `modules/hosts/<name>/default.nix
 }
 ```
 
-A user on a machine is `hosts.<machine>.users.<user>`, plus a `users.users.<user>` account in the machine's `nixos` half. What they get on every machine goes in `features.<user>` (see `modules/users/patryk.nix`). A standalone Home Manager config is `homes."<user>@<machine>"` with a `system`, like ubuntu-wsl.
+A user on a machine is `hosts.<machine>.users.<user>`, plus a `users.users.<user>` account in the machine's `nixos` or `systemManager` half. What they get on every machine goes in `features.<user>` (see `modules/users/patryk.nix`). A system-manager machine is the same `hosts.<name>` block with `kind = "system-manager"` and a `systemManager` half instead of `nixos`. A standalone Home Manager config is `homes."<user>@<machine>"` with a `system`.
 
 ## `flake.nix` is generated
 

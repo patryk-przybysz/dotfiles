@@ -1,6 +1,11 @@
 {
   features.fish.homeManager =
-    { lib, pkgs, ... }:
+    {
+      lib,
+      osConfig ? null,
+      pkgs,
+      ...
+    }:
     {
       programs = {
         bash = {
@@ -28,6 +33,10 @@
 
         fish = {
           enable = true;
+          loginShellInit = lib.mkIf (osConfig != null && osConfig ? system-manager) ''
+            fish_add_path --path --prepend /run/wrappers/bin /etc/profiles/per-user/$USER/bin /run/system-manager/sw/bin
+            fish_add_path --path --append /nix/var/nix/profiles/default/bin
+          '';
           interactiveShellInit = "set -g fish_greeting";
           plugins = with pkgs; [
             {
