@@ -57,7 +57,10 @@
       {
         nixpkgs.hostPlatform = "x86_64-linux";
 
-        services.userborn.enable = true;
+        # userborn would rewrite the existing Ubuntu WSL account: primary group
+        # patryk -> users, shell -> tmpfs /run/system-manager/sw/bin/bash, and
+        # lock the account on deactivate.
+        services.userborn.enable = false;
 
         security.wrappers = {
           newuidmap = {
@@ -77,10 +80,6 @@
         users.users.patryk = {
           isNormalUser = true;
           home = "/home/patryk";
-          shell = pkgs.bash;
-          extraGroups = [
-            "libvirt"
-          ];
         };
       };
   };
