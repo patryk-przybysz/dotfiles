@@ -46,30 +46,19 @@ let
     in
     {
       imports = [ (shape "host:${host}") ];
-      options.users = mkOption {
-        type = types.attrsOf (types.submodule ({ name, ... }: shape "user:${name}@${host}"));
-        default = { };
-        description = "Users on this machine. What they list applies its home half to them only.";
-      };
-    }
-  );
-
-  systemHostType = types.submodule (
-    { name, ... }:
-    let
-      host = name;
-    in
-    {
-      imports = [ (shape "systemHost:${host}") ];
       options = {
-        system = mkOption {
-          type = types.str;
-          description = "System the system-manager configuration is built for.";
+        kind = mkOption {
+          type = types.enum [
+            "nixos"
+            "system-manager"
+          ];
+          default = "nixos";
+          description = "System builder for this machine.";
         };
         systemManager = mkOption {
           type = types.deferredModule;
           default = { };
-          description = "system-manager half.";
+          description = "system-manager half (when `kind = \"system-manager\"`).";
         };
         users = mkOption {
           type = types.attrsOf (types.submodule ({ name, ... }: shape "user:${name}@${host}"));
@@ -122,51 +111,34 @@ let
   pkgsFor = system: withSystem system ({ pkgs, ... }: pkgs);
   inputsFor = system: withSystem system ({ inputs', ... }: inputs');
 
-  mkHomeConfiguration =
-    {
-      user,
-      system,
-      modules,
-    }:
-    inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = pkgsFor system;
-      extraSpecialArgs.inputs' = inputsFor system;
-      modules = modules ++ [
-        {
-          home = {
-            username = lib.mkDefault user;
-            homeDirectory = lib.mkDefault "/home/${user}";
-            stateVersion = lib.mkDefault defaultHomeStateVersion;
-          };
-        }
-      ];
-    };
+  hostsOf = kind: lib.filterAttrs (_: host: host.kind == kind) config.hosts;
 
-  # Standalone homes declared in `homes`, plus one recovery/eval home per
-  # system-manager user so `homeConfigurations.<user>@<machine>` keeps working.
-  standaloneHomes = lib.mapAttrs (
-    name: home:
+  # NixOS hostPlatform is an attrset; system-manager may use a string or attrset.
+  hostSystem = cfg: cfg.nixpkgs.hostPlatform.system or cfg.nixpkgs.hostPlatform;
+
+  homeManagerModules =
+    host:
     let
-      user = lib.head (lib.splitString "@" name);
+      users = lib.attrNames host.users;
+      userRoots = user: everywhere user ++ [ host.users.${user} ];
     in
-    mkHomeConfiguration {
-      inherit user;
-      inherit (home) system;
-      modules = halves "homeManager" (everywhere user ++ [ home ]);
-    }
-  ) config.homes;
-
-  systemHostHomes = lib.concatMapAttrs (
-    hostName: host:
-    lib.mapAttrs' (
-      user: _:
-      lib.nameValuePair "${user}@${hostName}" (mkHomeConfiguration {
-        inherit user;
-        inherit (host) system;
-        modules = halves "homeManager" ([ host ] ++ everywhere user ++ [ host.users.${user} ]);
-      })
-    ) host.users
-  ) config.systemHosts;
+    { config, ... }:
+    {
+      imports = [ inputs.home-manager.nixosModules.home-manager ];
+      home-manager = {
+        useGlobalPkgs = lib.mkDefault true;
+        useUserPackages = lib.mkDefault true;
+        backupFileExtension = lib.mkDefault "hm-bak";
+        extraSpecialArgs.inputs' = inputsFor (hostSystem config);
+        users = lib.genAttrs users (user: {
+          imports = halves "homeManager" ([ host ] ++ userRoots user) ++ [
+            {
+              home.stateVersion = lib.mkDefault defaultHomeStateVersion;
+            }
+          ];
+        });
+      };
+    };
 in
 {
   options = {
@@ -178,12 +150,7 @@ in
     hosts = mkOption {
       type = types.attrsOf hostType;
       default = { };
-      description = "NixOS machines.";
-    };
-    systemHosts = mkOption {
-      type = types.attrsOf systemHostType;
-      default = { };
-      description = "system-manager machines.";
+      description = "NixOS and system-manager machines.";
     };
     homes = mkOption {
       type = types.attrsOf homeType;
@@ -196,6 +163,12 @@ in
     flake-file.inputs.home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    flake-file.inputs.system-manager = {
+      url = "github:numtide/system-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.userborn.inputs.systems.follows = "systems";
     };
 
     flake = {
@@ -215,65 +188,46 @@ in
             )
           ]
           ++ halves "nixos" ([ host ] ++ lib.concatMap userRoots users)
-          ++ lib.optional (users != [ ]) (
-            { config, ... }:
-            {
-              imports = [ inputs.home-manager.nixosModules.home-manager ];
-              home-manager = {
-                useGlobalPkgs = lib.mkDefault true;
-                useUserPackages = lib.mkDefault true;
-                extraSpecialArgs.inputs' = inputsFor config.nixpkgs.hostPlatform.system;
-                users = lib.genAttrs users (user: {
-                  imports = halves "homeManager" ([ host ] ++ userRoots user) ++ [
-                    {
-                      home.stateVersion = lib.mkDefault defaultHomeStateVersion;
-                    }
-                  ];
-                });
-              };
-            }
-          );
+          ++ lib.optional (users != [ ]) (homeManagerModules host);
         }
-      ) config.hosts;
+      ) (hostsOf "nixos");
 
       systemConfigs = lib.mapAttrs (
         _: host:
         let
           users = lib.attrNames host.users;
-          userRoots = user: everywhere user ++ [ host.users.${user} ];
         in
         inputs.system-manager.lib.makeSystemConfig {
           overlays = config.nixpkgs.overlays;
           modules = [
             host.systemManager
             {
-              nixpkgs.hostPlatform = lib.mkDefault host.system;
               nixpkgs.config.allowUnfree = lib.mkDefault true;
             }
           ]
-          ++ lib.optional (users != [ ]) (
-            { ... }:
+          ++ lib.optional (users != [ ]) (homeManagerModules host);
+        }
+      ) (hostsOf "system-manager");
+
+      homeConfigurations = lib.mapAttrs (
+        name: home:
+        let
+          user = lib.head (lib.splitString "@" name);
+        in
+        inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsFor home.system;
+          extraSpecialArgs.inputs' = inputsFor home.system;
+          modules = halves "homeManager" (everywhere user ++ [ home ]) ++ [
             {
-              imports = [ inputs.home-manager.nixosModules.home-manager ];
-              home-manager = {
-                useGlobalPkgs = lib.mkDefault true;
-                useUserPackages = lib.mkDefault true;
-                backupFileExtension = lib.mkDefault "hm-bak";
-                extraSpecialArgs.inputs' = inputsFor host.system;
-                users = lib.genAttrs users (user: {
-                  imports = halves "homeManager" ([ host ] ++ userRoots user) ++ [
-                    {
-                      home.stateVersion = lib.mkDefault defaultHomeStateVersion;
-                    }
-                  ];
-                });
+              home = {
+                username = lib.mkDefault user;
+                homeDirectory = lib.mkDefault "/home/${user}";
+                stateVersion = lib.mkDefault defaultHomeStateVersion;
               };
             }
-          );
+          ];
         }
-      ) config.systemHosts;
-
-      homeConfigurations = standaloneHomes // systemHostHomes;
+      ) config.homes;
     };
 
     perSystem =
@@ -286,12 +240,10 @@ in
             ) config.flake.nixosConfigurations
           )
           // lib.mapAttrs' (name: sys: lib.nameValuePair "system-${name}" sys) (
-            lib.filterAttrs (name: _: config.systemHosts.${name}.system == system) config.flake.systemConfigs
+            lib.filterAttrs (_: sys: hostSystem sys.config == system) config.flake.systemConfigs
           )
           // lib.mapAttrs' (name: home: lib.nameValuePair "home-${name}" home.activationPackage) (
-            lib.filterAttrs (
-              _: home: home.pkgs.stdenv.hostPlatform.system == system
-            ) config.flake.homeConfigurations
+            lib.filterAttrs (name: _: config.homes.${name}.system == system) config.flake.homeConfigurations
           );
       };
   };

@@ -1,13 +1,7 @@
 { config, ... }:
 {
-  flake-file.inputs.system-manager = {
-    url = "github:numtide/system-manager";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.userborn.inputs.systems.follows = "systems";
-  };
-
-  systemHosts.ubuntu-wsl = {
-    system = "x86_64-linux";
+  hosts.ubuntu-wsl = {
+    kind = "system-manager";
 
     users.patryk = {
       includes = with config.features; [
@@ -61,6 +55,8 @@
     systemManager =
       { pkgs, ... }:
       {
+        nixpkgs.hostPlatform = "x86_64-linux";
+
         services.userborn.enable = true;
 
         security.wrappers = {
