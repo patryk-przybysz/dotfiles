@@ -45,7 +45,7 @@
                   # `--flake` without `#name` selects systemConfigs.<hostname>.
                   os = "system-manager switch --flake ${flakePath} --sudo";
                   ncl = "sudo nh clean profile /nix/var/nix/profiles/system-manager-profiles/system-manager";
-                  gens = "nix-env --profile /nix/var/nix/profiles/system-manager-profiles/system-manager --list-generations";
+                  gens = "sudo nix-env --profile /nix/var/nix/profiles/system-manager-profiles/system-manager --list-generations";
                 }
               else
                 {
