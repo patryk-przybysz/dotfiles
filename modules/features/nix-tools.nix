@@ -3,6 +3,7 @@
     {
       config,
       lib,
+      osConfig ? null,
       pkgs,
       ...
     }:
@@ -10,6 +11,7 @@
       cfg = config.my.home.nix-tools;
 
       flakePath = if cfg.flake != null then cfg.flake else "${config.home.homeDirectory}/dotfiles";
+      isSystemManager = osConfig != null && osConfig ? system-manager;
     in
     {
       options.my.home.nix-tools.flake = lib.mkOption {
@@ -36,17 +38,28 @@
         };
 
         programs.fish = lib.mkIf config.programs.fish.enable {
-          shellAbbrs = {
-            os = "nh os switch";
-            osl = "nh os switch --show-activation-logs";
-            ost = "nh os test";
-            ncl = "nh clean all";
-            gens = "nixos-rebuild list-generations";
-          }
-          # Inside NixOS, home-manager is applied by `nh os switch`.
-          // lib.optionalAttrs (!config.submoduleSupport.enable) {
-            hm = "nh home switch";
-          };
+          shellAbbrs =
+            (
+              if isSystemManager then
+                {
+                  # `--flake` without `#name` selects systemConfigs.<hostname>.
+                  os = "system-manager switch --flake ${flakePath} --sudo";
+                  ncl = "sudo nh clean profile /nix/var/nix/profiles/system-manager-profiles/system-manager";
+                  gens = "nix-env --profile /nix/var/nix/profiles/system-manager-profiles/system-manager --list-generations";
+                }
+              else
+                {
+                  os = "nh os switch";
+                  osl = "nh os switch --show-activation-logs";
+                  ost = "nh os test";
+                  ncl = "nh clean all";
+                  gens = "nixos-rebuild list-generations";
+                }
+            )
+            # Inside NixOS, home-manager is applied by `nh os switch`.
+            // lib.optionalAttrs (!config.submoduleSupport.enable) {
+              hm = "nh home switch";
+            };
         };
 
         home.packages = [

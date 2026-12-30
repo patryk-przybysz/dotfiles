@@ -3,7 +3,7 @@
   imports = [ inputs.flake-file.flakeModules.dendritic ];
 
   flake-file = {
-    description = "Home Manager configuration of patryk";
+    description = "Patryk's NixOS, system-manager, and Home Manager configurations";
 
     inputs = {
       flake-parts = {

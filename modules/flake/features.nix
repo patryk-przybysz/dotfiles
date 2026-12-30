@@ -200,10 +200,19 @@ in
         inputs.system-manager.lib.makeSystemConfig {
           overlays = config.nixpkgs.overlays;
           modules = [
+            (
+              { system-manager, ... }:
+              {
+                nixpkgs.config.allowUnfree = lib.mkDefault true;
+                # Beats system-manager's mkDefault true; a host can still set true.
+                services.userborn.enable = lib.mkOverride 900 false;
+                environment.systemPackages = [ system-manager ];
+                users.users = lib.genAttrs users (_: {
+                  isNormalUser = lib.mkDefault true;
+                });
+              }
+            )
             host.systemManager
-            {
-              nixpkgs.config.allowUnfree = lib.mkDefault true;
-            }
           ]
           ++ lib.optional (users != [ ]) (homeManagerModules host);
         }
